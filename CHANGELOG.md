@@ -14,6 +14,7 @@ This project follows semantic versioning where possible. See `docs/ROADMAP.md` a
 
 - Package `__version__` now reflects installed distribution metadata instead of a hardcoded value.
 - Database auto-detection now finds the database under `Data/Library/Application Support`, where MoneyWiz stores it once iCloud sync is enabled, and skips the always-empty CloudKit shared-scope store kept alongside it.
+- Core Data `Z_ENT` (entity) ids are now resolved dynamically per database instead of hardcoded, fixing silently wrong or missing data (transactions, tags, account balances, categories, scheduled transactions, budgets) on databases where MoneyWiz assigned different entity ids.
 
 ## 1.0.1 - 2026-05-11
 
