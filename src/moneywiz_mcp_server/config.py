@@ -105,7 +105,16 @@ class Config:
 
         home = Path.home()
         possible_paths = [
-            # MoneyWiz 3 locations (including Setapp version)
+            # MoneyWiz 3 locations, iCloud sync (current versions store the
+            # database under Application Support, not Documents, once iCloud
+            # sync is enabled)
+            home
+            / "Library/Containers/com.moneywiz.mac/Data/Library/Application Support",
+            home
+            / "Library/Containers/com.moneywiz.personalfinance/Data/Library/Application Support",
+            home
+            / "Library/Containers/com.moneywiz.personalfinance-setapp/Data/Library/Application Support",
+            # MoneyWiz 3 locations (including Setapp version), pre-iCloud sync
             home / "Library/Containers/com.moneywiz.mac/Data/Documents",
             home / "Library/Containers/com.moneywiz.personalfinance/Data/Documents",
             home
@@ -132,7 +141,13 @@ class Config:
             ]
 
             for pattern in patterns:
-                for db_file in base_path.glob(pattern):
+                # sorted() because glob order is filesystem-dependent: MoneyWiz
+                # keeps an always-empty CloudKit shared-scope store beside the real
+                # one, and its schema is identical, so selecting it yields empty
+                # results rather than any error.
+                for db_file in sorted(base_path.glob(pattern)):
+                    if db_file.name.endswith("_shared.sqlite"):
+                        continue
                     if db_file.is_file() and db_file.stat().st_size > 0:
                         logger.info(f"Found potential MoneyWiz database: {db_file}")
                         return str(db_file)
